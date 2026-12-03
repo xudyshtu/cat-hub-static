@@ -1,5 +1,9 @@
 # Catalysis-Hub static query explorer
 
+Live site: https://xudyshtu.github.io/cat-hub-static/
+
+Repository: https://github.com/xudyshtu/cat-hub-static
+
 A standalone, read-only version of the existing Flask explorer. Queries run in a browser Web Worker; hosting requires only static files. The original Flask service is independent of this project.
 
 ## Preview

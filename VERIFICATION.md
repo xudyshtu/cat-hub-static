@@ -33,4 +33,4 @@ These are local measurements, not GitHub Pages latency estimates. The compressed
 
 Raw timing, network evidence and desktop/mobile screenshots are under `test-results/`. Reproduce with `tests/data_test.py`, `tests/browser_test.py` and `tests/export_test.py`. Browser tests use Playwright/Chromium; the Flask reference is required by test runners only.
 
-GitHub Pages publication has not been performed. The deployment workflow and ready-to-publish `site/` directory are included.
+GitHub Pages is configured to publish `site/` using the included workflow. Public site: https://xudyshtu.github.io/cat-hub-static/ . See the repository Actions page for deployment status.

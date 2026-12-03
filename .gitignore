@@ -1,0 +1,5 @@
+source/reactions.json
+__pycache__/
+*.log
+*.pid
+test-results/

@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surface Reactions | Local Catalysis-Hub</title>
+    <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='energy-profile.js') }}"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: visible;
+            border: 1px solid #e0e0e0;
+        }
+
+        .header {
+            background: #c62828;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .header .guide {
+            margin-top: 20px;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 4px;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .header .guide h3 {
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .header .guide ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .header .guide li {
+            margin: 8px 0;
+        }
+
+        .header .guide code {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .header .original-link {
+            margin-top: 15px;
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        .header .original-link a {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .header .original-link a:hover {
+            opacity: 1;
+        }
+
+        .search-section {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            overflow: visible;
+            position: relative;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+            overflow: visible;
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .search-form {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: visible;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #495057;
+        }
+
+        .form-group input {
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #c62828;
+        }
+
+        .autocomplete-container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .autocomplete-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 9999;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-top: 2px;
+        }
+
+        .autocomplete-list.show {
+            display: block;
+        }
+
+        .autocomplete-item {
+            padding: 8px 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f3f5;
+            min-height: 20px;
+            line-height: 1.4;
+        }
+
+        .autocomplete-item:hover, .autocomplete-item[aria-selected="true"] {
+            background: #f8f9fa;
+        }
+
+        .search-button {
+            grid-column: 1 / -1;
+            padding: 15px;
+            background: #c62828;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .search-button:hover {
+            background: #b71c1c;
+        }
+
+        .search-button:active {
+            background: #8e0000;
+        }
+
+        .results-section {
+            padding: 30px;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .results-header-left {
+            flex-wrap: wrap;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .export-button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 500;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .export-button:hover {
+            background: #218838;
+        }
+
+        .export-button:active {
+            background: #1e7e34;
+        }
+
+        .export-button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .results-count {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: #c62828;
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .pagination button {
+            padding: 10px 15px;
+            border: 1px solid #dee2e6;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #c62828;
+            color: white;
+            border-color: #c62828;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination .page-info {
+            padding: 10px 15px;
+            color: #495057;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .pagination-controls label {
+            color: #495057;
+            font-weight: 600;
+            margin-right: 5px;
+        }
+
+        .pagination-controls select,
+        .pagination-controls input {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .pagination-controls select {
+            cursor: pointer;
+        }
+
+        .pagination-controls input {
+            width: 60px;
+            text-align: center;
+        }
+
+        .pagination-controls button {
+            padding: 8px 15px;
+            background: #c62828;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .pagination-controls button:hover {
+            background: #b71c1c;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px;
+            color: #6c757d;
+        }
+
+        .no-results h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .equation {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #c62828;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            margin: 2px;
+        }
+
+        .badge-surface {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .badge-facet {
+            background: #ffcdd2;
+            color: #b71c1c;
+        }
+
+        .energy-chart-container {
+            margin: 20px 0;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            overflow: hidden;
+            clear: both;
+            position: relative;
+            height: auto;
+            min-height: 0;
+        }
+
+        .energy-chart-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #c62828;
+            margin-bottom: 15px;
+        }
+
+        .chart-canvas-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            margin-top: 20px;
+        }
+        .energy-chart {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+        @media (max-width: 480px) {
+            .chart-canvas-container { height: 240px; }
+        }
+
+        .reaction-row {
+            cursor: pointer;
+        }
+
+        .reaction-row:hover {
+            background: #ffebee !important;
+        }
+
+        .reaction-details {
+            display: none;
+            padding: 0;
+            margin: 0;
+            background: transparent;
+            border: none;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            clear: both;
+            overflow: hidden;
+            position: relative;
+            height: auto;
+            min-height: 0;
+        }
+
+        .reaction-details.active {
+            display: table-row;
+        }
+
+        .feedback { margin: 20px 30px; padding: 12px; color: #8e0000; background: #fff2f2; border: 1px solid #ef9a9a; }
+        .applied-filters, .table-hint { color: #495057; margin-bottom: 12px; line-height: 1.5; }
+        .table-hint { font-size: 0.9em; }
+        .details-toggle { color: inherit; border: 0; padding: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; }
+        thead button:focus-visible { outline-color: white; }
+        .details-toggle.equation { color: #c62828; }
+        .details-toggle:focus-visible, button:focus-visible { outline: 2px solid #c62828; outline-offset: 3px; }
+        .metadata { display: grid; grid-template-columns: minmax(100px, auto) 1fr; gap: 8px 16px; margin-bottom: 16px; overflow-wrap: anywhere; }
+        .metadata dt { font-weight: 600; }
+        .metadata dd { margin: 0; }
+        .reaction-details > td { background: #fafafa; }
+        .record-details { max-width: min(900px, calc(100vw - 80px)); padding: 12px; }
+        .record-details .energy-chart-container { margin-bottom: 0; }
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .header, .search-section, .results-section { padding: 16px; }
+            .header h1 { font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Surface Reactions</h1>
+            <p>Search for chemical reactions across all publications and datasets!</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">Total: {{ total_reactions }} reactions</p>
+            
+            <div class="guide">
+                <h3>A quick guide:</h3>
+                <ul>
+                    <li>Leave fields blank if you don't want to impose any restrictions.</li>
+                    <li>For the <strong>Reactants</strong> and <strong>Products</strong> fields, choose the chemical species taking part in the left- and/or right hand side of the chemical reaction respectively. The phase of the molecules and elements can also be specified, such that <code>CO2gas</code> refers to CO2 in the gas phase, whereas <code>CO2*</code> refers to CO2 adsorbed on the surface. Each field matches a species present in the reaction; matching reactions may contain other species as well.</li>
+                    <li>In the <strong>Surface</strong> field, enter the exact surface composition, such as <code>Pt</code> or <code>Pt3Pd</code>.</li>
+                </ul>
+            </div>
+            
+            <div class="original-link">
+                ShanghaiTech Local Version | Original site: <a href="https://www.catalysis-hub.org/energies" target="_blank">https://www.catalysis-hub.org/energies</a>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <form class="search-form" id="searchForm">
+                <div class="form-group">
+                    <label for="reactant">Reactant</label>
+                    <div class="autocomplete-container">
+                        <input type="text" id="reactant" name="reactant" placeholder="CO, CO*, COgas, ..." autocomplete="off">
+                        <div class="autocomplete-list" id="reactantSuggestions"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="product">Product</label>
+                    <div class="autocomplete-container">
+                        <input type="text" id="product" name="product" placeholder="Enter product..." autocomplete="off">
+                        <div class="autocomplete-list" id="productSuggestions"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="surface">Surface</label>
+                    <div class="autocomplete-container">
+                        <input type="text" id="surface" name="surface" placeholder="Pt, CoO3, ..." autocomplete="off">
+                        <div class="autocomplete-list" id="surfaceSuggestions"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="facet">Facet</label>
+                    <div class="autocomplete-container">
+                        <input type="text" id="facet" name="facet" placeholder="100, 111-(4x4) 10-14, ..." autocomplete="off">
+                        <div class="autocomplete-list" id="facetSuggestions"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="search-button">Search</button>
+            </form>
+        </div>
+
+        <div id="feedback" role="alert" class="feedback" hidden></div>
+
+        <div id="loading" class="loading" style="display: none;" role="status">Loading</div>
+
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <div class="results-header">
+                <div class="results-header-left">
+                    <div class="results-count" id="resultsCount"></div>
+                    <button class="export-button" id="exportButton" title="Export all search results to CSV">
+                        Export CSV
+                    </button>
+                </div>
+                <div class="pagination-controls">
+                    <label for="perPageSelect">Per page:</label>
+                    <select id="perPageSelect">
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+            </div>
+
+
+            <p id="appliedFilters" class="applied-filters"></p>
+            <p class="table-hint">Select a reaction to view its record details and energy diagram. Scroll the table horizontally to see all columns.</p>
+            <div class="table-container" id="tableContainer"></div>
+
+            <div class="pagination" id="pagination"></div>
+        </div>
+
+        <div class="no-results" id="noResults" style="display: none;">
+            <h3>No reactions found</h3>
+            <p>Try adjusting your search criteria</p>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let totalPages = 1;
+        let perPage = 10;
+        let currentSortBy = null;
+        let currentSortOrder = 'asc';
+        let allReactionsData = []; // Current page returned by the server
+        let activeFilters = {};
+        let searchController;
+        let displayedQuery;
+        let totalReactions = 0; // Total number of reactions
+
+        // Helper functions for star conversion
+        function convertStarToStar(input) {
+            // Convert "star" back to * for display
+            if (!input) return input;
+            return input.replace(/star/gi, '*');
+        }
+
+        function convertStarToStarForSearch(input) {
+            // Convert * to "star" for search
+            if (!input) return input;
+            return input.replace(/\*/g, 'star');
+        }
+
+        // HTML escape function for safety
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Helper function to get current search form values
+        function getCurrentSearchValues() {
+            const formData = new FormData(document.getElementById('searchForm'));
+            const values = {};
+            for (const [key, value] of formData.entries()) {
+                if (value.trim()) {
+                    // Convert * to star for search (only for reactant and product fields)
+                    let searchValue = value.trim();
+                    if (key === 'reactant' || key === 'product') {
+                        searchValue = convertStarToStarForSearch(searchValue);
+                    }
+                    values[key] = searchValue;
+                }
+            }
+            return values;
+        }
+
+        function showFeedback(message) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.hidden = !message;
+        }
+
+        function formatMetadata(value) {
+            if (value === null || value === undefined || value === '') return 'Not provided';
+            let parsed = value;
+            if (typeof value === 'string') {
+                try { parsed = JSON.parse(value); } catch (_) { return value; }
+            }
+            if (parsed && typeof parsed === 'object') {
+                const entries = Object.entries(parsed);
+                return entries.length ? entries.map(([key, item]) => `${convertStarToStar(key)}: ${item}`).join('; ') : 'Not provided';
+            }
+            return String(parsed);
+        }
+
+        // Keyboard and mouse share the same autocomplete selection behavior.
+        function setupAutocomplete(inputId, suggestionsId, apiEndpoint) {
+            const input = document.getElementById(inputId);
+            const suggestions = document.getElementById(suggestionsId);
+            let timeout, controller;
+            let selected = -1;
+            input.setAttribute('role', 'combobox');
+            input.setAttribute('aria-autocomplete', 'list');
+            input.setAttribute('aria-controls', suggestionsId);
+            input.setAttribute('aria-expanded', 'false');
+            suggestions.setAttribute('role', 'listbox');
+
+            function hide() {
+                suggestions.classList.remove('show');
+                input.setAttribute('aria-expanded', 'false');
+                input.removeAttribute('aria-activedescendant');
+                selected = -1;
+            }
+            function choose(item) {
+                input.value = item.textContent;
+                hide();
+                input.dispatchEvent(new Event('change', {bubbles: true}));
+            }
+            input.addEventListener('keydown', event => {
+                if (event.key === 'Escape' || event.key === 'Tab') {
+                    clearTimeout(timeout);
+                    if (controller) controller.abort();
+                    hide();
+                    return;
+                }
+                const items = [...suggestions.children];
+                if (!suggestions.classList.contains('show') || !items.length) return;
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    selected = selected < 0 ? (event.key === 'ArrowDown' ? 0 : items.length - 1) : (selected + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+                    items.forEach((item, index) => item.setAttribute('aria-selected', String(index === selected)));
+                    input.setAttribute('aria-activedescendant', items[selected].id);
+                    items[selected].scrollIntoView({block: 'nearest'});
+                } else if (event.key === 'Enter' && selected >= 0) {
+                    event.preventDefault();
+                    choose(items[selected]);
+                }
+            });
+            input.addEventListener('blur', hide);
+            document.getElementById('searchForm').addEventListener('submit', () => {
+                clearTimeout(timeout);
+                if (controller) controller.abort();
+                hide();
+            });
+            input.addEventListener('input', () => {
+                clearTimeout(timeout);
+                if (controller) controller.abort();
+                hide();
+                const query = input.value.trim();
+                if (!query) return;
+                const currentValues = getCurrentSearchValues();
+                delete currentValues[inputId];
+                const context = JSON.stringify(currentValues);
+                const params = new URLSearchParams(currentValues);
+                params.set('q', ['reactant', 'product'].includes(inputId) ? convertStarToStarForSearch(query) : query);
+                timeout = setTimeout(async () => {
+                    controller = new AbortController();
+                    try {
+                        const response = await fetch(`${apiEndpoint}?${params}`, {signal: controller.signal});
+                        if (!response.ok) return;
+                        const data = await response.json();
+                        const latestValues = getCurrentSearchValues();
+                        delete latestValues[inputId];
+                        if (document.activeElement !== input || input.value.trim() !== query || JSON.stringify(latestValues) !== context) return;
+                        suggestions.replaceChildren();
+                        data.forEach((item, index) => {
+                            const option = document.createElement('div');
+                            option.className = 'autocomplete-item';
+                            option.id = `${suggestionsId}-${index}`;
+                            option.setAttribute('role', 'option');
+                            option.setAttribute('aria-selected', 'false');
+                            option.textContent = ['reactant', 'product'].includes(inputId) ? convertStarToStar(item) : item;
+                            option.addEventListener('mousedown', event => event.preventDefault());
+                            option.addEventListener('click', () => choose(option));
+                            suggestions.appendChild(option);
+                        });
+                        suggestions.classList.toggle('show', data.length > 0);
+                        input.setAttribute('aria-expanded', String(data.length > 0));
+                    } catch (error) {
+                        if (error.name !== 'AbortError') hide();
+                    }
+                }, 300);
+            });
+        }
+
+        // Setup autocomplete for all fields
+        setupAutocomplete('reactant', 'reactantSuggestions', '/api/suggestions/reactants');
+        setupAutocomplete('product', 'productSuggestions', '/api/suggestions/products');
+        setupAutocomplete('surface', 'surfaceSuggestions', '/api/suggestions/surfaces');
+        setupAutocomplete('facet', 'facetSuggestions', '/api/suggestions/facets');
+
+        // Search form submission
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            activeFilters = getCurrentSearchValues();
+            currentPage = 1;
+            performSearch();
+        });
+
+        // Per page selector change (using event delegation)
+        document.addEventListener('change', function(e) {
+            if (e.target && e.target.id === 'perPageSelect') {
+                perPage = parseInt(e.target.value);
+                currentPage = 1;
+                performSearch();
+            }
+        });
+
+        async function performSearch() {
+            if (searchController) searchController.abort();
+            const controller = new AbortController();
+            searchController = controller;
+            const requested = {filters: {...activeFilters}, sortBy: currentSortBy, sortOrder: currentSortOrder, page: currentPage, perPage};
+            const params = new URLSearchParams(requested.filters);
+            params.set('page', requested.page);
+            params.set('per_page', requested.perPage);
+            if (requested.sortBy) {
+                params.set('sort_by', requested.sortBy);
+                params.set('sort_order', requested.sortOrder);
+            }
+            showFeedback('');
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('noResults').style.display = 'none';
+            try {
+                const response = await fetch(`/api/search?${params}`, {signal: controller.signal});
+                if (!response.ok) throw new Error(`Search failed (HTTP ${response.status}). Please try again.`);
+                const data = await response.json();
+                if (searchController !== controller) return;
+                allReactionsData = data.reactions;
+                totalReactions = data.total;
+                totalPages = data.total_pages;
+                currentPage = data.page;
+                displayedQuery = {...requested, page: data.page};
+                if (data.total === 0) {
+                    document.getElementById('noResults').style.display = 'block';
+                    return;
+                }
+                displayResults();
+            } catch (error) {
+                if (error.name === 'AbortError' || searchController !== controller) return;
+                const message = error instanceof TypeError || error instanceof SyntaxError ? 'Could not retrieve results. Check your connection and try again.' : error.message;
+                if (displayedQuery) {
+                    activeFilters = {...displayedQuery.filters};
+                    currentSortBy = displayedQuery.sortBy;
+                    currentSortOrder = displayedQuery.sortOrder;
+                    currentPage = displayedQuery.page;
+                    perPage = displayedQuery.perPage;
+                    document.getElementById('perPageSelect').value = String(perPage);
+                    if (totalReactions > 0) displayResults();
+                    else document.getElementById('noResults').style.display = 'block';
+                }
+                showFeedback(message + (totalReactions > 0 ? ' Previous results are still shown.' : ''));
+            } finally {
+                if (searchController === controller) document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        async function exportToCSV() {
+            if (!displayedQuery) return;
+            const button = document.getElementById('exportButton');
+            const params = new URLSearchParams(displayedQuery.filters);
+            if (displayedQuery.sortBy) {
+                params.set('sort_by', displayedQuery.sortBy);
+                params.set('sort_order', displayedQuery.sortOrder);
+            }
+            button.disabled = true;
+            button.textContent = 'Exporting...';
+            showFeedback('');
+            try {
+                const response = await fetch(`/api/export/csv?${params}`);
+                if (!response.ok) throw new Error(`Export failed (HTTP ${response.status}). Please try again.`);
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                const filename = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') || '');
+                link.download = filename ? filename[1] : 'reactions_export.csv';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } catch (error) {
+                showFeedback(error instanceof TypeError ? 'Could not download CSV. Check your connection and try again.' : error.message);
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Export CSV';
+            }
+        }
+        document.getElementById('exportButton').addEventListener('click', exportToCSV);
+
+        function displayResults() {
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('noResults').style.display = 'none';
+            document.getElementById('resultsCount').textContent = `Matching Reactions (${totalReactions.toLocaleString()})`;
+            document.getElementById('appliedFilters').textContent = Object.entries(displayedQuery.filters)
+                .map(([key, value]) => `${key[0].toUpperCase() + key.slice(1)}: ${['reactant', 'product'].includes(key) ? convertStarToStar(value) : value}`)
+                .join(' · ') || 'All reactions';
+            const tableContainer = document.getElementById('tableContainer');
+            tableContainer.querySelectorAll('canvas').forEach(canvas => { if (canvas.chart) canvas.chart.destroy(); });
+            function header(text, key) {
+                const active = currentSortBy === key;
+                return `<th scope="col" onclick="handleSort('${key}')" aria-sort="${active ? (currentSortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}"><button type="button" class="details-toggle" onclick="event.stopPropagation(); handleSort('${key}')">${text}${active ? (currentSortOrder === 'asc' ? ' ▲' : ' ▼') : ''}</button></th>`;
+            }
+            let html = '<table><thead><tr>';
+            html += header('Reaction', 'reaction') + header('Reaction Energy (eV)', 'reactionEnergy');
+            html += header('Activation Energy (eV)', 'activationEnergy') + header('Surface', 'surface') + header('Facet', 'facet');
+            html += '<th scope="col">Adsorption site</th><th scope="col" title="Coverage values as provided by the source">Coverage</th>';
+            html += header('DFT Code', 'dftCode') + header('DFT Functional', 'dftFunctional') + header('Publication', 'publication');
+            html += '</tr></thead><tbody>';
+            allReactionsData.forEach((reaction, index) => {
+                const equation = escapeHtml(convertStarToStar(reaction.Equation || 'N/A'));
+                const reactionEnergy = reaction.reactionEnergy ?? null;
+                const activationEnergy = reaction.activationEnergy ?? null;
+                const site = escapeHtml(formatMetadata(reaction.sites));
+                const coverage = escapeHtml(formatMetadata(reaction.coverages));
+                html += `<tr class="reaction-row" onclick="toggleReactionDetails('details-${index}')" id="reaction-${index}">
+                    <td><button type="button" class="details-toggle equation" aria-expanded="false" aria-controls="details-${index}" onclick="event.stopPropagation(); toggleReactionDetails('details-${index}')">${equation}</button></td>
+                    <td>${reactionEnergy !== null ? reactionEnergy.toFixed(3) : 'N/A'}</td>
+                    <td>${activationEnergy !== null ? activationEnergy.toFixed(3) : 'N/A'}</td>
+                    <td><span class="badge badge-surface">${escapeHtml(reaction.surfaceComposition || 'N/A')}</span></td>
+                    <td><span class="badge badge-facet">${escapeHtml(reaction.facet || 'N/A')}</span></td>
+                    <td class="site-value">${site}</td><td class="coverage-value">${coverage}</td>
+                    <td>${escapeHtml(reaction.dftCode || 'N/A')}</td><td>${escapeHtml(reaction.dftFunctional || 'N/A')}</td><td>${escapeHtml(reaction.pubId || 'N/A')}</td>
+                </tr>
+                <tr class="reaction-details" id="details-${index}" style="display:none"><td colspan="10"><div class="record-details">
+                    <dl class="metadata">
+                        <dt>Record ID</dt><dd>${escapeHtml(reaction.id || 'Not provided')}</dd>
+                        <dt>Adsorption site</dt><dd>${site}</dd><dt>Coverage</dt><dd>${coverage}</dd>
+                        <dt>Reactants</dt><dd>${escapeHtml(formatMetadata(reaction.reactants))}</dd>
+                        <dt>Products</dt><dd>${escapeHtml(formatMetadata(reaction.products))}</dd>
+                        <dt>Publication</dt><dd>${escapeHtml(reaction.pubId || 'Not provided')}</dd>
+                    </dl>
+                    ${reactionEnergy !== null || activationEnergy !== null ? `<div class="energy-chart-container">
+                        <div class="energy-chart-title">Reaction Energy Profile (schematic)</div>
+                        ${activationEnergy === null ? '<p>Activation energy unavailable; the initial and final platforms are connected by a straight line.</p>' : ''}
+                        <p class="equation">${equation}</p>
+                        <p>Reaction Energy: ${reactionEnergy !== null ? reactionEnergy.toFixed(6) + ' eV' : 'Not provided'}; Activation Energy: ${activationEnergy !== null ? activationEnergy.toFixed(6) + ' eV' : 'Not provided'}</p>
+                        <div class="chart-canvas-container"><canvas id="chart-${index}" class="energy-chart"></canvas></div>
+                        <p class="table-hint">IS: Reactants${activationEnergy !== null ? ' · TS: Transition state' : ''}${reactionEnergy !== null ? ' · FS: Products' : ''}. Energy reference: IS = 0 eV.</p>
+                    </div>` : '<p>Energy data unavailable.</p>'}
+                </div></td></tr>`;
+            });
+            tableContainer.innerHTML = html + '</tbody></table>';
+            updatePagination();
+        }
+
+        function handleSort(sortKey) {
+            // If clicking the same column, toggle order; otherwise set to asc
+            if (currentSortBy === sortKey) {
+                currentSortOrder = currentSortOrder === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSortBy = sortKey;
+                currentSortOrder = 'asc';
+            }
+            currentPage = 1; // Reset to first page when sorting
+            
+            performSearch();
+        }
+
+        function updatePagination() {
+            const pagination = document.getElementById('pagination');
+            let html = '';
+
+            html += `<button ${currentPage === 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">Previous</button>`;
+            html += `<span class="page-info">Page ${currentPage} of ${totalPages}</span>`;
+            html += `<input type="number" aria-label="Go to page" step="1" onkeydown="if(event.key === 'Enter') jumpToPage()" id="pageJumpInput" min="1" max="${totalPages}" value="${currentPage}" style="width: 60px; padding: 8px; text-align: center; border: 1px solid #dee2e6; border-radius: 4px;">`;
+            html += `<button onclick="jumpToPage()">Go</button>`;
+            html += `<button ${currentPage === totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">Next</button>`;
+
+            pagination.innerHTML = html;
+        }
+
+        function jumpToPage() {
+            const input = document.getElementById('pageJumpInput');
+            if (input) {
+                const page = Number(input.value);
+                if (Number.isInteger(page) && page >= 1 && page <= totalPages) {
+                    changePage(page);
+                } else {
+                    showFeedback(`Please enter a whole page number between 1 and ${totalPages}.`);
+                    input.value = currentPage;
+                }
+            }
+        }
+
+        async function changePage(page) {
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            await performSearch();
+            document.getElementById('resultsSection').scrollIntoView({block: 'start', behavior: 'smooth'});
+        }
+
+        function toggleReactionDetails(detailsId) {
+            const details = document.getElementById(detailsId);
+            if (details) {
+                // Close all other reaction details first
+                const allDetails = document.querySelectorAll('.reaction-details');
+                allDetails.forEach(detail => {
+                    if (detail.id !== detailsId) {
+                        detail.classList.remove('active');
+                        detail.style.display = 'none';
+                        document.querySelector(`[aria-controls="${detail.id}"]`).setAttribute('aria-expanded', 'false');
+                    }
+                });
+                
+                const toggle = document.querySelector(`[aria-controls="${detailsId}"]`);
+                // Toggle current details
+                if (details.classList.contains('active')) {
+                    details.classList.remove('active');
+                    toggle.setAttribute('aria-expanded', 'false');
+                    details.style.display = 'none';
+                } else {
+                    details.classList.add('active');
+                    toggle.setAttribute('aria-expanded', 'true');
+                    details.style.display = 'table-row';
+                    // Redraw chart when shown
+                    const canvas = details.querySelector('canvas');
+                    if (canvas && canvas.id) {
+                        const index = parseInt(canvas.id.replace('chart-', ''));
+                        if (allReactionsData[index]) {
+                            const reaction = allReactionsData[index];
+                            const reactionEnergy = reaction.reactionEnergy !== null ? reaction.reactionEnergy : null;
+                            const activationEnergy = reaction.activationEnergy !== null ? reaction.activationEnergy : null;
+                            drawEnergyChart(index, reactionEnergy, activationEnergy);
+                        }
+                    }
+                }
+            }
+        }
+
+        function drawEnergyChart(index, reactionEnergy, activationEnergy) {
+            const canvas = document.getElementById(`chart-${index}`);
+            if (!canvas) return;
+            const profile = buildEnergyProfile(reactionEnergy, activationEnergy);
+            const color = '#c62828';
+            const datasets = [];
+            if (profile.curve.length) datasets.push({
+                label: activationEnergy === null ? 'Linear schematic' : 'PCHIP schematic', data: profile.curve, role: 'curve',
+                borderColor: color, borderWidth: 2.5, pointRadius: 0, pointHitRadius: 0,
+                tension: 0, fill: false
+            });
+            profile.platforms.forEach((data, i) => datasets.push({
+                label: i === 0 ? 'Initial state' : 'Final state', data, role: 'platform',
+                borderColor: color, borderWidth: 4, pointRadius: 0, pointHitRadius: 0,
+                tension: 0, fill: false
+            }));
+            datasets.push({
+                label: 'State energies', data: profile.states, role: 'state', showLine: false,
+                pointRadius: 0, pointHoverRadius: 4, pointHitRadius: 12,
+                pointBackgroundColor: color
+            });
+            const values = profile.states.map(state => state.y);
+            const range = Math.max(Math.max(...values) - Math.min(...values), 0.5);
+            const energyLabels = {
+                id: 'stateEnergyLabels',
+                afterDatasetsDraw(chart) {
+                    const {ctx, scales, chartArea} = chart;
+                    ctx.save();
+                    ctx.font = 'bold 12px Arial, sans-serif';
+                    ctx.fillStyle = '#222';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    profile.states.forEach(state => {
+                        const label = state.y.toFixed(2);
+                        const halfWidth = ctx.measureText(label).width / 2;
+                        const x = Math.max(chartArea.left + halfWidth + 2,
+                            Math.min(chartArea.right - halfWidth - 2, scales.x.getPixelForValue(state.x)));
+                        ctx.fillText(label, x, scales.y.getPixelForValue(state.y) - 10);
+                    });
+                    ctx.restore();
+                }
+            };
+            if (canvas.chart) canvas.chart.destroy();
+            canvas.chart = new Chart(canvas.getContext('2d'), {
+                type: 'line',
+                data: {labels: profile.states.map(state => state.name), datasets},
+                plugins: [energyLabels],
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    layout: {padding: {top: 12, right: 8}},
+                    font: {family: 'Arial, sans-serif', weight: 'bold'},
+                    interaction: {mode: 'nearest', intersect: true},
+                    plugins: {
+                        legend: {display: false},
+                        tooltip: {
+                            filter: item => item.dataset.role === 'state',
+                            callbacks: {
+                                title: items => items[0]?.raw.name || '',
+                                label: item => `${item.raw.y.toFixed(6)} eV`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            suggestedMin: Math.min(...values) - 0.15 * range,
+                            suggestedMax: Math.max(...values) + 0.25 * range,
+                            title: {display: true, text: 'Relative energy (eV)', color: '#222', font: {weight: 'bold'}},
+                            grid: {display: false}, border: {color: '#222', width: 1.5},
+                            ticks: {color: '#222', maxTicksLimit: 6, font: {weight: 'bold'}}
+                        },
+                        x: {
+                            type: 'linear', min: -0.2, max: 3.2,
+                            afterBuildTicks: axis => {axis.ticks = profile.states.map(state => ({value: state.x}));},
+                            ticks: {
+                                autoSkip: false, maxRotation: 0, color: '#222', font: {weight: 'bold'},
+                                callback: value => profile.states.find(state => Math.abs(state.x - value) < 1e-8)?.short || ''
+                            },
+                            grid: {display: false}, border: {color: '#222', width: 1.5},
+                            title: {display: true, text: 'Reaction coordinate (schematic)', color: '#222', font: {weight: 'bold'}}
+                        }
+                    }
+                }
+            });
+        }
+
+    </script>
+</body>
+</html>
+

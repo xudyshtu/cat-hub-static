@@ -1,75 +1,42 @@
-# Catalysis-Hub static query explorer
+# 催化表面反应数据查询
 
-Live site: https://xudyshtu.github.io/cat-hub-static/
+[在线查询](https://xudyshtu.github.io/cat-hub-static/)
 
-Repository: https://github.com/xudyshtu/cat-hub-static
+本项目整理了 [Catalysis-Hub](https://www.catalysis-hub.org/) 公开的催化表面反应数据，涵盖吸附、表面反应及部分反应的活化能，便于查阅不同催化剂表面的计算结果。
 
-A standalone, read-only version of the existing Flask explorer. Queries run in a browser Web Worker; hosting requires only static files. The original Flask service is independent of this project.
+## 数据概况
 
-## Preview
+当前数据快照包含：
 
-```bash
-cd cat-hub-static
-python serve.py --host 0.0.0.0 --port 5001
-```
+| 项目 | 数量 |
+| --- | ---: |
+| 反应记录 | 157,507 |
+| 来源数据集标识（`pubId`） | 130 |
+| 表面组成标签 | 5,200 |
+| 提供活化能的记录 | 1,764 |
 
-Open `http://127.0.0.1:5001/cat-hub/` on the server, or `http://SERVER_IP:5001/cat-hub/` from the campus network when TCP 5001 is allowed. The project path deliberately exercises the same relative paths as `https://USERNAME.github.io/REPOSITORY/`. Any static HTTP server can serve `site/`; Python is only a local preview tool and build tool, not a production backend. Use HTTP/HTTPS rather than opening index.html as a file.
+这些统计对应本项目收录的数据快照，Catalysis-Hub 的在线数据可能继续更新。
 
-If campus access to port 5001 times out, allow the preview port on the server (administrator privileges required):
+## 数据内容
 
-```bash
-sudo bash open_preview_port.sh
-```
+每条记录保留来源中的反应方程式、反应能、活化能、表面组成、晶面、吸附位点、覆盖度、反应物与产物的化学计量信息，以及 DFT 计算程序、交换关联泛函、原始记录 ID 和文献标识。
 
-This adds only a runtime firewall rule in the interface's active zone. It does not change port 5000 and expires after a firewall reload or reboot.
+能量单位为 **eV**。`*` 表示表面位点或吸附态，`(g)` 表示气相；具体化学计量和能量参考以来源记录及原始文献为准。未提供的活化能、位点或覆盖度保留为空缺，不视为零值。同一反应在不同吸附位点、覆盖度、计算方法或文献中可能对应不同能量。
 
-The preview currently started by Codex records its PID in `server.pid` and logs in `server.log`. Stop this preview with `kill "$(cat server.pid)"`. This does not affect port 5000.
+## 数据来源与引用
 
-## Data and queries
+数据来源：[Catalysis-Hub Surface Reactions](https://www.catalysis-hub.org/energies)。本项目保留原始记录中的数值与来源标识，提供数据查询与展示。
 
-- 157,507 complete source records, retaining original IDs, site/coverage metadata and energy precision.
-- One compressed query index (~3.80 MiB), downloaded on first search. Exact species and surface/facet filters, dependent autocomplete, stable global sorting with missing values last, and pagination execute in a Worker.
-- Details stored in 1,231 compressed chunks of 128 rows. Only chunks needed for the result page are downloaded, with six parallel requests and a 64-chunk memory cache.
-- All compressed data totals ~9.21 MiB. This is storage/transfer size, not browser RAM usage. Browsers decompress the index and construct lookup sets in memory; actual speed depends on the device and network.
-- CSV exports contain all filtered rows in the selected order, preserving the displayed query even if form inputs change. Each required chunk is fetched once per export. Full exports download the full source data and create a CSV Blob in browser memory; progress is shown.
-- PCHIP energy diagrams and state platforms are reused from the existing project. Missing activation energies use a straight connector with no invented TS.
-- Requires a current browser supporting Workers and DecompressionStream (Chrome, Edge, Firefox, Safari). No runtime CDN, API service, SQLite installation, or Python server is required on GitHub Pages.
-- The site is a public data snapshot. Updates are published by rebuilding and deploying files; users cannot modify shared data through the website.
+使用这些数据开展研究时，请引用 Catalysis-Hub 平台论文，并根据所使用记录的 `pubId` 查阅、引用相应的原始研究论文。
 
-## Rebuild the snapshot
+**Catalysis-Hub 平台论文：**
 
-`source/reactions.json` is a separate copy of the original dataset, ignored by Git to avoid committing the large raw file. `source/index.html` is a copy of the original UI template. Build using the Python standard library:
+Winther, K. T., Hoffmann, M. J., Boes, J. R., Mamun, O., Bajdich, M. & Bligaard, T. **Catalysis-Hub.org, an open electronic structure database for surface reactions.** *Scientific Data* **6**, 75 (2019). [DOI: 10.1038/s41597-019-0081-y](https://doi.org/10.1038/s41597-019-0081-y)
 
-```bash
-python build.py
-python tests/data_test.py
-```
+**主要收录数据集之一：`MamunHighT2019`（88,563 条记录）：**
 
-The builder writes `site/index.html`, `site/manifest.json`, and `site/data/<source-hash>/`. Versioned paths keep old and new snapshot chunks separate. Old snapshot directories may be removed before committing a new release if space is needed. The checked-in `site/static/` files contain the client adapter, worker, chart library and energy profile code. Rebuilding the data does not overwrite those scripts.
+Mamun, O., Winther, K. T., Boes, J. R. & Bligaard, T. **High-throughput calculations of catalytic properties of bimetallic alloy surfaces.** *Scientific Data* **6**, 76 (2019). [DOI: 10.1038/s41597-019-0080-z](https://doi.org/10.1038/s41597-019-0080-z)
 
-The original Flask template, JSON, database, processes and port settings are not modified.
+其余记录的具体来源可通过 [Catalysis-Hub 文献目录](https://www.catalysis-hub.org/publications)及各记录的 `pubId` 查询。上述数据集论文不替代其他来源论文的引用。
 
-## Publish to GitHub Pages
-
-1. Create a GitHub repository and push this project's files, including **the entire `site/` directory and `.github/workflows/pages.yml`**. The generated site is ready for deployment; CI does not need the ignored raw dataset.
-2. In the repository, open **Settings → Pages → Build and deployment → Source**, select **GitHub Actions**.
-3. Push to `main`, or manually run **Publish static query site** in Actions.
-4. Open the Pages URL reported by the deployment, usually `https://USERNAME.github.io/REPOSITORY/`.
-
-Only `site/` is uploaded by the workflow; raw source data, logs, preview tools and test outputs are not published. For another branch name, adjust the workflow's push trigger. Do not deploy `source/index.html` as the homepage.
-
-## Verification
-
-```bash
-python tests/data_test.py
-```
-
-`tests/browser_test.py` requires Playwright with Chromium, this static preview on port 5001, and the unchanged Flask reference on port 5000. It compares complete responses for filters, pagination, all eight sorting fields in both directions and dependent autocomplete, then exercises actual UI navigation, CSV downloads, energy charts, mobile layout and failed-download recovery. The browser network log must contain only static requests under the preview origin, with no `/api/` requests.
-
-```bash
-python tests/browser_test.py
-```
-
-Screenshots and evidence are saved under `test-results/` (ignored by Git). The reference Flask service is used only by the test runner, never by the static website.
-
-See `VERIFICATION.md` for measured results. The full export check is `python tests/export_test.py`.
+Catalysis-Hub 平台说明：除另有注明外，其内容采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可；各数据集的使用与署名要求请参阅[来源说明](https://www.catalysis-hub.org/about)及原始文献。

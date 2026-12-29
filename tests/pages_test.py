@@ -20,7 +20,7 @@ with sync_playwright() as p:
     response = page.goto(BASE, timeout=60000)
     assert response.status == 200
     page.get_by_role('button', name='Search', exact=True).click()
-    expect(page.locator('#resultsCount')).to_have_text('Matching Reactions (157,525)', timeout=120000)
+    expect(page.locator('#resultsCount')).to_have_text('Matching Reactions (157,524)', timeout=120000)
     expect(page.locator('tr.reaction-row')).to_have_count(10)
     for field,value in {'reactant':'N2gas','product':'N*','surface':'Ir','facet':'111'}.items():
         page.locator('#'+field).fill(value)
@@ -30,13 +30,7 @@ with sync_playwright() as p:
     assert rows and all(r['surfaceComposition']=='Ir' and r['facet']=='111' for r in rows)
     count = page.evaluate('totalReactions')
     assert count == 221
-    with page.expect_download(timeout=180000) as download:
-        page.locator('#exportButton').click()
-    download.value.save_as(OUT/'public-export.csv')
-    with (OUT/'public-export.csv').open() as f:
-        exported = list(csv.DictReader(f))
-    assert len(exported) == count
-    assert all(r['surface_composition']=='Ir' and r['facet']=='111' for r in exported)
+    expect(page.locator('#exportButton')).to_have_count(0)
     page.locator('#reaction-0 button').click()
     page.wait_for_function('document.getElementById("chart-0").chart != null')
     curve = page.locator('#chart-0').evaluate("c => c.chart.data.datasets.find(d=>d.role==='curve').data")
@@ -57,5 +51,5 @@ with sync_playwright() as p:
     assert not errors, errors
     assert all('/api/' not in u and urlsplit(u).netloc == urlsplit(BASE).netloc for u in requests), requests
     (OUT/'public-network.json').write_text(json.dumps(requests,indent=2))
-    print('PASS: public HTTPS page, all 157,525 records, 221-row combined search/export, both energy chart modes, mobile and no backend requests')
+    print('PASS: public HTTPS page, all 157,524 records, 221-row combined search, both energy chart modes, mobile and no backend requests')
     browser.close()

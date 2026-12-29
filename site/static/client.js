@@ -6,7 +6,8 @@ queryWorker.onmessage = ({data}) => {
     const call = queryCalls.get(data.id);
     if (!call) return;
     if ('progress' in data) {
-        if (call.exporting) document.getElementById('exportButton').textContent = `Exporting ${data.progress}%...`;
+        const button = document.getElementById('exportButton');
+        if (call.exporting && button) button.textContent = `Exporting ${data.progress}%...`;
         return;
     }
     queryCalls.delete(data.id);

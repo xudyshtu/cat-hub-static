@@ -234,34 +234,6 @@
             gap: 15px;
         }
 
-        .export-button {
-            background: #28a745;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.95em;
-            font-weight: 500;
-            transition: background 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .export-button:hover {
-            background: #218838;
-        }
-
-        .export-button:active {
-            background: #1e7e34;
-        }
-
-        .export-button:disabled {
-            background: #6c757d;
-            cursor: not-allowed;
-        }
-
         .results-count {
             font-size: 1.2em;
             font-weight: 600;
@@ -524,7 +496,7 @@
         <div class="header">
             <h1>Surface Reactions</h1>
             <p>Search for chemical reactions across all publications and datasets!</p>
-            <p style="margin-top: 10px; font-size: 0.9em;">Public read-only snapshot · Total: 157,525 reactions</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">Public read-only snapshot · Total: 157,524 reactions</p>
             
             <div class="guide">
                 <h3>A quick guide:</h3>
@@ -586,9 +558,6 @@
             <div class="results-header">
                 <div class="results-header-left">
                     <div class="results-count" id="resultsCount"></div>
-                    <button class="export-button" id="exportButton" title="Export all search results to CSV">
-                        Export CSV
-                    </button>
                 </div>
                 <div class="pagination-controls">
                     <label for="perPageSelect">Per page:</label>
@@ -846,39 +815,6 @@
                 if (searchController === controller) document.getElementById('loading').style.display = 'none';
             }
         }
-
-        async function exportToCSV() {
-            if (!displayedQuery) return;
-            const button = document.getElementById('exportButton');
-            const params = new URLSearchParams(displayedQuery.filters);
-            if (displayedQuery.sortBy) {
-                params.set('sort_by', displayedQuery.sortBy);
-                params.set('sort_order', displayedQuery.sortOrder);
-            }
-            button.disabled = true;
-            button.textContent = 'Exporting...';
-            showFeedback('');
-            try {
-                const response = await staticRequest(`/api/export/csv?${params}`);
-                if (!response.ok) throw new Error(`Export failed (HTTP ${response.status}). Please try again.`);
-                const blob = await response.blob();
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                const filename = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') || '');
-                link.download = filename ? filename[1] : 'reactions_export.csv';
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-            } catch (error) {
-                showFeedback(error instanceof TypeError ? 'Could not download CSV. Check your connection and try again.' : error.message);
-            } finally {
-                button.disabled = false;
-                button.textContent = 'Export CSV';
-            }
-        }
-        document.getElementById('exportButton').addEventListener('click', exportToCSV);
 
         function displayResults() {
             document.getElementById('resultsSection').style.display = 'block';

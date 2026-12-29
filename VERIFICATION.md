@@ -52,3 +52,11 @@ Source record `UmVhY3Rpb246MTAwMA==` (`WangUniversal2011`, Pd(111), DACAPO/RPBE)
 One paired reverse-derived record is added: `2H* -> H2(g) + 2*`, energy +0.79 eV, barrier 0.91 eV. The snapshot now contains 157,525 records (18 derived additions and one explicit stoichiometry correction among the 157,507 source records).
 
 All-data integrity checks verify that only the specified source record is overlaid and all 18 additions retain their provenance. `tests/hydrogen_test.py` validates both reaction directions, exact coefficients, energies, visible Corrected/Derived labels, provenance, TS charts and CSV fields. Full browser regression and complete sorted export of all 157,525 unique IDs also passed.
+
+## Ni(111) removal, UI export removal and local synchronization
+
+The derived Ni(111) CO oxidation row `derived:reverse:UmVhY3Rpb246OTg1` is removed. There are 18 forward CO oxidation results and 157,524 total records. CSV buttons and their click handlers are removed from both web interfaces. The source CO2 dissociation row remains a distinct original-direction record.
+
+`sync_local.py` materializes the exact effective Pages snapshot (including correction and additions) to the local Flask project and builds its separate indexed SQLite database. All 157,524 complete payloads were compared against the Pages input rows. The local default selects the synchronized snapshot on subsequent restarts. Original raw JSON and the former SQLite file remain available.
+
+Before switching port 5000, a candidate service on 5002 matched the Python reference for total counts, removed Ni(111) forward search, all forward CO oxidation, both Pd hydrogen directions and activation-energy sorting with missing values last. Static browser tests passed for the remaining derived rows, hydrogen correction, charts, pagination, autocomplete, mobile and download-failure recovery. UI tests now require the CSV button to be absent.

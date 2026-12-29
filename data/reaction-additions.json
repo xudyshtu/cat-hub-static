@@ -1,26 +1,5 @@
 [
   {
-    "id": "derived:reverse:UmVhY3Rpb246OTg1",
-    "reactionEnergy": 0.38,
-    "activationEnergy": 1.27,
-    "surfaceComposition": "Ni",
-    "facet": "111",
-    "sites": null,
-    "coverages": null,
-    "reactants": "{\"Ostar\": 1, \"COstar\": 1}",
-    "products": "{\"CO2gas\": 1}",
-    "dftCode": "DACAPO",
-    "dftFunctional": "RPBE",
-    "username": "old_catapp",
-    "pubId": "CatappTrends2008",
-    "Equation": "CO* + O* -> CO2(g)",
-    "textsearch": null,
-    "dataOrigin": "reverse-derived",
-    "sourceRecordId": "UmVhY3Rpb246OTg1",
-    "sourceEquation": "CO2(g) -> CO* + O*",
-    "derivation": "Converted from the reverse reaction: deltaE_forward = -deltaE_reverse; Ea_forward = Ea_reverse - deltaE_reverse. Assumes the same end states, energy reference and transition state; empty surface sites are omitted as in the source."
-  },
-  {
     "id": "derived:reverse:UmVhY3Rpb246OTg2",
     "reactionEnergy": -0.073,
     "activationEnergy": 1.095,

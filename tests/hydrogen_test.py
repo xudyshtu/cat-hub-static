@@ -35,13 +35,6 @@ with sync_playwright() as p:
         page.wait_for_function('(i)=>!!document.getElementById(`chart-${i}`).chart',arg=index)
         states=page.locator(f'#chart-{index}').evaluate("c=>c.chart.data.datasets.find(d=>d.role==='state').data")
         assert any(abs(s['y']-row['activationEnergy'])<1e-12 for s in states)
-        with page.expect_download(timeout=120000) as download:
-            page.locator('#exportButton').click()
-        file=ROOT/'test-results'/('hydrogen-desorption.csv' if forward else 'hydrogen-dissociation.csv')
-        download.value.save_as(file)
-        records=list(csv.DictReader(file.open()))
-        exported=next(r for r in records if r['id']==key)
-        assert exported['equation']==('2H* -> H2(g) + 2*' if forward else 'H2(g) + 2* -> 2H*')
-        assert exported['correction_note'] and exported['source_record_id']==SOURCE_ID
-    print('PASS: corrected H2 dissociation and derived hydrogen desorption; balanced coefficients, energies, provenance, charts and CSV')
+        expect(page.locator('#exportButton')).to_have_count(0)
+    print('PASS: corrected H2 dissociation and derived hydrogen desorption; balanced coefficients, energies, provenance, charts and no CSV button')
     browser.close()

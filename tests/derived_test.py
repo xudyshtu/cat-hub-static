@@ -16,9 +16,9 @@ with sync_playwright() as p:
     for field,value in [('reactant','CO*'),('product','CO2gas')]:
         page.locator('#'+field).fill(value)
     page.get_by_role('button',name='Search',exact=True).click()
-    expect(page.locator('#resultsCount')).to_have_text('Matching Reactions (19)',timeout=120000)
+    expect(page.locator('#resultsCount')).to_have_text('Matching Reactions (18)',timeout=120000)
     page.locator('#perPageSelect').select_option('50')
-    expect(page.locator('tr.reaction-row')).to_have_count(19,timeout=120000)
+    expect(page.locator('tr.reaction-row')).to_have_count(18,timeout=120000)
     rows=page.evaluate('allReactionsData')
     derived=[r for r in rows if r.get('dataOrigin')=='reverse-derived']
     assert sorted(derived,key=lambda r:r['id'])==sorted(expected,key=lambda r:r['id'])
@@ -31,15 +31,9 @@ with sync_playwright() as p:
     page.wait_for_function('(i)=>!!document.getElementById(`chart-${i}`).chart',arg=index)
     state=page.locator(f'#chart-{index}').evaluate("c=>c.chart.data.datasets.find(d=>d.role==='state').data")
     assert any(abs(s['y']-1.10)<1e-12 for s in state)
-    with page.expect_download(timeout=120000) as download:
-        page.locator('#exportButton').click()
-    output=ROOT/'test-results/derived-export.csv'
-    download.value.save_as(output)
-    exported=list(csv.DictReader(output.open()))
-    assert len(exported)==19
-    assert sum(r['data_origin']=='reverse-derived' for r in exported)==17
-    assert all(r['source_record_id'] and r['derivation'] for r in exported if r['data_origin']=='reverse-derived')
+    expect(page.locator('#exportButton')).to_have_count(0)
+    assert all(r['id'] != 'derived:reverse:UmVhY3Rpb246OTg1' for r in rows)
     page.screenshot(path=str(ROOT/'test-results/derived-desktop.png'),full_page=True)
     assert not errors,errors
-    print('PASS: 19 forward results, all 17 additions and original provenance, Pd(111) energy conversion, chart and CSV')
+    print('PASS: 18 forward results, all 16 additions and original provenance, Pd(111) energy conversion, chart and no CSV button')
     browser.close()

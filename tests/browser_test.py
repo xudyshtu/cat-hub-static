@@ -32,7 +32,7 @@ with sync_playwright() as p:
         return actual
 
     data = compare({'page': 1, 'per_page': 10})
-    assert data['total'] == 157524
+    assert data['total'] == 157525
     for params in [{'page': 1002, 'per_page': 10}, {'page': 99999, 'per_page': 50},
                    {'reactant': 'CO*'}, {'surface': 'pT', 'facet': '111'},
                    {'reactant': 'N2gas', 'product': 'Nstar', 'surface': 'Ir', 'facet': '111'},

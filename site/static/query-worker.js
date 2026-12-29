@@ -101,7 +101,7 @@ const exportFields = {
     surface_composition:'surfaceComposition', facet:'facet', sites:'sites', coverages:'coverages',
     reactants:'reactants', products:'products', dft_code:'dftCode', dft_functional:'dftFunctional',
     username:'username', pub_id:'pubId', textsearch:'textsearch',
-    data_origin:'dataOrigin', source_record_id:'sourceRecordId', derivation:'derivation'
+    data_origin:'dataOrigin', source_record_id:'sourceRecordId', derivation:'derivation', correction_note:'correctionNote'
 };
 const csvCell = value => {
     const text = value == null ? '' : String(value);

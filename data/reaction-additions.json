@@ -355,5 +355,27 @@
     "sourceRecordId": "UmVhY3Rpb246OTc3",
     "sourceEquation": "CO2(g) -> CO* + O*",
     "derivation": "Converted from the reverse reaction: deltaE_forward = -deltaE_reverse; Ea_forward = Ea_reverse - deltaE_reverse. Assumes the same end states, energy reference and transition state; empty surface sites are omitted as in the source."
+  },
+  {
+    "id": "derived:reverse:UmVhY3Rpb246MTAwMA==",
+    "reactionEnergy": 0.79,
+    "activationEnergy": 0.91,
+    "surfaceComposition": "Pd",
+    "facet": "111",
+    "sites": null,
+    "coverages": null,
+    "reactants": "{\"Hstar\": 2}",
+    "products": "{\"H2gas\": 1, \"star\": 2}",
+    "dftCode": "DACAPO",
+    "dftFunctional": "RPBE",
+    "username": "old_catapp",
+    "pubId": "WangUniversal2011",
+    "Equation": "2H* -> H2(g) + 2*",
+    "textsearch": null,
+    "dataOrigin": "reverse-derived",
+    "sourceRecordId": "UmVhY3Rpb246MTAwMA==",
+    "sourceEquation": "H2(g) + 2* -> 2H*",
+    "correctionNote": "Stoichiometry corrected as requested: original H2(g) -> H* is represented as H2(g) + 2* -> 2H*. Source reaction energy (-0.79 eV) and activation energy (0.12 eV) are retained without rescaling.",
+    "derivation": "Converted from the stoichiometry-corrected H2 dissociation record: deltaE_reverse = -deltaE_source; Ea_reverse = Ea_source - deltaE_source = 0.12 - (-0.79) = 0.91 eV. Assumes the same end states, energy reference and transition state."
   }
 ]

@@ -1,0 +1,12 @@
+{
+  "UmVhY3Rpb246MTAwMA==": {
+    "Equation": "H2(g) + 2* -> 2H*",
+    "reactants": "{\"H2gas\": 1, \"star\": 2}",
+    "products": "{\"Hstar\": 2}",
+    "textsearch": null,
+    "dataOrigin": "stoichiometry-corrected",
+    "sourceRecordId": "UmVhY3Rpb246MTAwMA==",
+    "sourceEquation": "H2(g) -> H*",
+    "correctionNote": "Stoichiometry corrected as requested: original H2(g) -> H* is represented as H2(g) + 2* -> 2H*. Source reaction energy (-0.79 eV) and activation energy (0.12 eV) are retained without rescaling."
+  }
+}

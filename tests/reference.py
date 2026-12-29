@@ -2,10 +2,11 @@
 import json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-ROWS = json.loads((ROOT/'source/reactions.json').read_bytes()) + json.loads((ROOT/'data/reaction-additions.json').read_bytes())
+CORRECTIONS = json.loads((ROOT/'data/reaction-corrections.json').read_bytes())
+ROWS = [{**r, **CORRECTIONS.get(r['id'], {})} for r in json.loads((ROOT/'source/reactions.json').read_bytes())] + json.loads((ROOT/'data/reaction-additions.json').read_bytes())
 SORTS = {'reaction':'Equation','reactionEnergy':'reactionEnergy','activationEnergy':'activationEnergy','surface':'surfaceComposition','facet':'facet','dftCode':'dftCode','dftFunctional':'dftFunctional','publication':'pubId'}
 KINDS = {'reactants':'reactant','products':'product','surfaces':'surface','facets':'facet'}
-EXPORT = {'id':'id','equation':'Equation','reaction_energy':'reactionEnergy','activation_energy':'activationEnergy','surface_composition':'surfaceComposition','facet':'facet','sites':'sites','coverages':'coverages','reactants':'reactants','products':'products','dft_code':'dftCode','dft_functional':'dftFunctional','username':'username','pub_id':'pubId','textsearch':'textsearch','data_origin':'dataOrigin','source_record_id':'sourceRecordId','derivation':'derivation'}
+EXPORT = {'id':'id','equation':'Equation','reaction_energy':'reactionEnergy','activation_energy':'activationEnergy','surface_composition':'surfaceComposition','facet':'facet','sites':'sites','coverages':'coverages','reactants':'reactants','products':'products','dft_code':'dftCode','dft_functional':'dftFunctional','username':'username','pub_id':'pubId','textsearch':'textsearch','data_origin':'dataOrigin','source_record_id':'sourceRecordId','derivation':'derivation','correction_note':'correctionNote'}
 
 
 def filtered(params, ignore=None):

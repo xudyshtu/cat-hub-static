@@ -44,3 +44,11 @@ Each new row swaps source reactants/products, negates the reaction energy, and s
 Verification passed for all original records, all 17 formulas/provenance links, all eight index columns, all 16 sort directions including nulls, dependent suggestions, navigation, failure recovery, mobile charts and full export of 157,524 unique IDs. The independent Python reference now includes the supplemental records. A numeric sorting bug uncovered by the appended non-null values was corrected so absent energies remain last.
 
 `tests/derived_test.py` verifies all 19 forward CO oxidation results (2 source + 17 derived), provenance in details and CSV, and the Pd(111) example with reaction energy −0.74 eV and forward activation energy 1.10 eV. It can run against local or public hosting using `BASE_URL`.
+
+## Pd(111) hydrogen stoichiometry correction and reverse record
+
+Source record `UmVhY3Rpb246MTAwMA==` (`WangUniversal2011`, Pd(111), DACAPO/RPBE) is overlaid with the user-requested balanced stoichiometry `H2(g) + 2* -> 2H*`. The original malformed equation and the correction explanation are retained; source energy −0.79 eV and barrier 0.12 eV are unchanged. The immutable source file is not rewritten.
+
+One paired reverse-derived record is added: `2H* -> H2(g) + 2*`, energy +0.79 eV, barrier 0.91 eV. The snapshot now contains 157,525 records (18 derived additions and one explicit stoichiometry correction among the 157,507 source records).
+
+All-data integrity checks verify that only the specified source record is overlaid and all 18 additions retain their provenance. `tests/hydrogen_test.py` validates both reaction directions, exact coefficients, energies, visible Corrected/Derived labels, provenance, TS charts and CSV fields. Full browser regression and complete sorted export of all 157,525 unique IDs also passed.

@@ -34,8 +34,8 @@ with sync_playwright() as p:
     timing['full_export_seconds'] = time.monotonic()-started
     with (OUT/'all-sorted.csv').open() as f:
         rows = list(csv.DictReader(f))
-    assert len(rows) == 157524
-    assert len({r['id'] for r in rows}) == 157524
+    assert len(rows) == 157525
+    assert len({r['id'] for r in rows}) == 157525
     previous = float('inf')
     missing = False
     for row in rows:
@@ -57,6 +57,6 @@ with sync_playwright() as p:
             else:
                 assert actual[field] == ('' if value is None else str(value))
     (OUT/'timing.json').write_text(json.dumps(timing, indent=2))
-    print('PASS: all 157,524 sorted export rows and all CSV fields match the source snapshot; unique IDs and missing values last')
+    print('PASS: all 157,525 sorted export rows and all CSV fields match the source snapshot; unique IDs and missing values last')
     print(json.dumps(timing, indent=2))
     browser.close()

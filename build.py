@@ -23,10 +23,15 @@ def packed(path, value):
 def load_rows():
     raw = SOURCE.read_bytes()
     supplement = (ROOT / 'data/reaction-additions.json').read_bytes()
-    rows = json.loads(raw) + json.loads(supplement)
+    correction_bytes = (ROOT / 'data/reaction-corrections.json').read_bytes()
+    corrections = json.loads(correction_bytes)
+    original = json.loads(raw)
+    if not set(corrections).issubset({r['id'] for r in original}):
+        raise ValueError('Correction references a missing source record')
+    rows = [{**r, **corrections.get(r['id'], {})} for r in original] + json.loads(supplement)
     if len({row['id'] for row in rows}) != len(rows):
         raise ValueError('Duplicate reaction IDs in source and additions')
-    return rows, hashlib.sha256(raw + supplement).hexdigest()[:16]
+    return rows, hashlib.sha256(raw + supplement + correction_bytes).hexdigest()[:16]
 
 
 def main():

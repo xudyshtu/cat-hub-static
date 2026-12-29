@@ -26,10 +26,14 @@ for key, field in SORTS.items():
 print(f'PASS: all {len(source):,} published records preserve every source field and all eight index columns')
 
 original = json.loads((ROOT/'source/reactions.json').read_bytes())
-by_id = {r['id']: r for r in original}
+corrections = json.loads((ROOT/'data/reaction-corrections.json').read_bytes())
+expected_original = [{**r, **corrections.get(r['id'], {})} for r in original]
+by_id = {r['id']: r for r in expected_original}
 added = json.loads((ROOT/'data/reaction-additions.json').read_bytes())
-assert len(original) == 157507 and len(added) == 17 and len(source) == 157524
-assert source[:len(original)] == original
+assert len(original) == 157507 and len(added) == 18 and len(source) == 157525
+assert source[:len(original)] == expected_original
+assert len(corrections) == 1
+assert sum(a != b for a, b in zip(original, expected_original)) == 1
 for row in added:
     old = by_id[row['sourceRecordId']]
     assert row['id'] not in by_id
@@ -38,4 +42,4 @@ for row in added:
     assert row['activationEnergy'] == old['activationEnergy'] - old['reactionEnergy']
     assert row['reactants'] == old['products'] and row['products'] == old['reactants']
     assert row['pubId'] == old['pubId'] and row['sourceEquation'] == old['Equation']
-print('PASS: 17 additions retain provenance, reverse energies correctly and preserve all original records')
+print('PASS: 18 derived additions and one explicit correction; all other source records unchanged')

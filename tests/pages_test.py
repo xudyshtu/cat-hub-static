@@ -20,7 +20,7 @@ with sync_playwright() as p:
     response = page.goto(BASE, timeout=60000)
     assert response.status == 200
     page.get_by_role('button', name='Search', exact=True).click()
-    expect(page.locator('#resultsCount')).to_have_text('Matching Reactions (157,507)', timeout=120000)
+    expect(page.locator('#resultsCount')).to_have_text('Matching Reactions (157,524)', timeout=120000)
     expect(page.locator('tr.reaction-row')).to_have_count(10)
     for field,value in {'reactant':'N2gas','product':'N*','surface':'Ir','facet':'111'}.items():
         page.locator('#'+field).fill(value)
@@ -57,5 +57,5 @@ with sync_playwright() as p:
     assert not errors, errors
     assert all('/api/' not in u and urlsplit(u).netloc == urlsplit(BASE).netloc for u in requests), requests
     (OUT/'public-network.json').write_text(json.dumps(requests,indent=2))
-    print('PASS: public HTTPS page, all 157,507 records, 221-row combined search/export, both energy chart modes, mobile and no backend requests')
+    print('PASS: public HTTPS page, all 157,524 records, 221-row combined search/export, both energy chart modes, mobile and no backend requests')
     browser.close()

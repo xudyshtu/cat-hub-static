@@ -34,3 +34,13 @@ These are local measurements, not GitHub Pages latency estimates. The compressed
 Raw timing, network evidence and desktop/mobile screenshots are under `test-results/`. Reproduce with `tests/data_test.py`, `tests/browser_test.py` and `tests/export_test.py`. Browser tests use Playwright/Chromium; the Flask reference is required by test runners only.
 
 GitHub Pages is configured to publish `site/` using the included workflow. Public site: https://xudyshtu.github.io/cat-hub-static/ . See the repository Actions page for deployment status.
+
+## CO oxidation additions
+
+The augmented snapshot contains 157,524 records: the unchanged 157,507 source records plus 17 explicitly marked reverse-derived CO oxidation records. The additions are committed in `data/reaction-additions.json`. Original raw JSON SHA-256 remains unchanged.
+
+Each new row swaps source reactants/products, negates the reaction energy, and sets forward activation energy to reverse activation energy minus reverse reaction energy, assuming the same end states, reference and transition state. The source ID, source equation, publication and conversion explanation remain available. Empty surface sites follow the source's omitted-site notation.
+
+Verification passed for all original records, all 17 formulas/provenance links, all eight index columns, all 16 sort directions including nulls, dependent suggestions, navigation, failure recovery, mobile charts and full export of 157,524 unique IDs. The independent Python reference now includes the supplemental records. A numeric sorting bug uncovered by the appended non-null values was corrected so absent energies remain last.
+
+`tests/derived_test.py` verifies all 19 forward CO oxidation results (2 source + 17 derived), provenance in details and CSV, and the Pd(111) example with reaction energy −0.74 eV and forward activation energy 1.10 eV. It can run against local or public hosting using `BASE_URL`.

@@ -20,10 +20,17 @@ def packed(path, value):
     path.write_bytes(gzip.compress(raw, mtime=0))
 
 
-def main():
+def load_rows():
     raw = SOURCE.read_bytes()
-    rows = json.loads(raw)
-    version = hashlib.sha256(raw).hexdigest()[:16]
+    supplement = (ROOT / 'data/reaction-additions.json').read_bytes()
+    rows = json.loads(raw) + json.loads(supplement)
+    if len({row['id'] for row in rows}) != len(rows):
+        raise ValueError('Duplicate reaction IDs in source and additions')
+    return rows, hashlib.sha256(raw + supplement).hexdigest()[:16]
+
+
+def main():
+    rows, version = load_rows()
     folder = SITE / 'data' / version
     folder.mkdir(parents=True, exist_ok=True)
     columns, dictionaries = {}, {}

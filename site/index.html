@@ -524,7 +524,7 @@
         <div class="header">
             <h1>Surface Reactions</h1>
             <p>Search for chemical reactions across all publications and datasets!</p>
-            <p style="margin-top: 10px; font-size: 0.9em;">Public read-only snapshot · Total: 157,507 reactions</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">Public read-only snapshot · Total: 157,524 reactions</p>
             
             <div class="guide">
                 <h3>A quick guide:</h3>
@@ -906,7 +906,7 @@
                 const site = escapeHtml(formatMetadata(reaction.sites));
                 const coverage = escapeHtml(formatMetadata(reaction.coverages));
                 html += `<tr class="reaction-row" onclick="toggleReactionDetails('details-${index}')" id="reaction-${index}">
-                    <td><button type="button" class="details-toggle equation" aria-expanded="false" aria-controls="details-${index}" onclick="event.stopPropagation(); toggleReactionDetails('details-${index}')">${equation}</button></td>
+                    <td><button type="button" class="details-toggle equation" aria-expanded="false" aria-controls="details-${index}" onclick="event.stopPropagation(); toggleReactionDetails('details-${index}')">${equation}</button>${reaction.dataOrigin === 'reverse-derived' ? ' <span class="badge badge-facet">Derived</span>' : ''}</td>
                     <td>${reactionEnergy !== null ? reactionEnergy.toFixed(3) : 'N/A'}</td>
                     <td>${activationEnergy !== null ? activationEnergy.toFixed(3) : 'N/A'}</td>
                     <td><span class="badge badge-surface">${escapeHtml(reaction.surfaceComposition || 'N/A')}</span></td>
@@ -917,6 +917,7 @@
                 <tr class="reaction-details" id="details-${index}" style="display:none"><td colspan="10"><div class="record-details">
                     <dl class="metadata">
                         <dt>Record ID</dt><dd>${escapeHtml(reaction.id || 'Not provided')}</dd>
+                        ${reaction.dataOrigin === 'reverse-derived' ? `<dt>Data origin</dt><dd>Converted from reverse reaction</dd><dt>Source record ID</dt><dd>${escapeHtml(reaction.sourceRecordId)}</dd><dt>Source reaction</dt><dd>${escapeHtml(reaction.sourceEquation)}</dd><dt>Energy conversion</dt><dd>${escapeHtml(reaction.derivation)}</dd>` : ''}
                         <dt>Adsorption site</dt><dd>${site}</dd><dt>Coverage</dt><dd>${coverage}</dd>
                         <dt>Reactants</dt><dd>${escapeHtml(formatMetadata(reaction.reactants))}</dd>
                         <dt>Products</dt><dd>${escapeHtml(formatMetadata(reaction.products))}</dd>

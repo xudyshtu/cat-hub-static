@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from playwright.sync_api import sync_playwright, expect
+from reference import response as reference_response, ordered, EXPORT
 
 BASE = os.environ.get('BASE_URL', 'http://127.0.0.1:5001/cat-hub/')
 REFERENCE = os.environ.get('REFERENCE_URL', 'http://127.0.0.1:5000')
@@ -26,12 +27,12 @@ with sync_playwright() as p:
 
     def compare(params, path='/api/search'):
         actual = query(params, path)
-        expected = context.request.get(REFERENCE + path + '?' + urlencode(params)).json()
+        expected = reference_response(params, path)
         assert actual == expected, (params, path, str(actual)[:400], str(expected)[:400])
         return actual
 
     data = compare({'page': 1, 'per_page': 10})
-    assert data['total'] == 157507
+    assert data['total'] == 157524
     for params in [{'page': 1002, 'per_page': 10}, {'page': 99999, 'per_page': 50},
                    {'reactant': 'CO*'}, {'surface': 'pT', 'facet': '111'},
                    {'reactant': 'N2gas', 'product': 'Nstar', 'surface': 'Ir', 'facet': '111'},
@@ -41,7 +42,7 @@ with sync_playwright() as p:
         for direction in ['asc', 'desc']:
             compare({'sort_by': field, 'sort_order': direction, 'page': 1, 'per_page': 50})
             compare({'sort_by': field, 'sort_order': direction, 'page': 99999, 'per_page': 50})
-    print('PASS: full records, pagination, star aliases, case-insensitive filters and all 16 sort directions against Flask', flush=True)
+    print('PASS: full records, pagination, star aliases, case-insensitive filters and all 16 sort directions against the source snapshot', flush=True)
     for kind in ['reactants', 'products', 'surfaces', 'facets']:
         for params in [{'q': '1' if kind == 'facets' else 'c'}, {'q': '', 'surface': 'Pt', 'facet': '111', 'reactant': 'CO*'}]:
             compare(params, '/api/suggestions/' + kind)
@@ -58,7 +59,7 @@ with sync_playwright() as p:
     expect(page.locator('tr.reaction-row')).to_have_count(10)
     page.locator('#pageJumpInput').fill('1002')
     page.get_by_role('button', name='Go', exact=True).click()
-    expect(page.locator('.page-info')).to_have_text('Page 1002 of 15751')
+    expect(page.locator('.page-info')).to_have_text('Page 1002 of 15753')
     page.locator('#surface').fill('Pt')
     page.locator('#facet').fill('111')
     data = search()
@@ -67,15 +68,15 @@ with sync_playwright() as p:
         page.locator('#exportButton').click()
     download.value.save_as(OUT / 'filtered.csv')
     rows = list(csv.DictReader((OUT/'filtered.csv').open()))
-    expected_csv = context.request.get(REFERENCE + '/api/export/csv?surface=Pt&facet=111').text()
-    expected_rows = list(csv.DictReader(io.StringIO(expected_csv)))
-    for actual, expected in zip(rows, expected_rows):
-        for field in actual:
-            if field in ('reaction_energy', 'activation_energy') and actual[field] and expected[field]:
-                assert float(actual[field]) == float(expected[field])
-            else:
-                assert actual[field] == expected[field], (field, actual[field], expected[field])
+    expected_rows = ordered({'surface':'Pt','facet':'111'})
     assert len(rows) == len(expected_rows)
+    for actual, expected in zip(rows, expected_rows):
+        for field, original in EXPORT.items():
+            value = expected.get(original)
+            if field in ('reaction_energy', 'activation_energy') and value is not None:
+                assert float(actual[field]) == value
+            else:
+                assert actual[field] == ('' if value is None else str(value))
     assert len(rows) == data['total']
     print('PASS: UI search, deep page jump, complete filtered CSV and unsaved form edits', flush=True)
 

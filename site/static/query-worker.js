@@ -57,7 +57,7 @@ function ordered(params) {
     const cacheKey = key + direction;
     if (!sorted.has(cacheKey)) {
         const positions = Array.from({length: index.total}, (_, p) => p);
-        const missing = value => value === null || (index.dictionaries[key] && value === -1);
+        const missing = value => value === null || (Boolean(index.dictionaries[key]) && value === -1);
         positions.sort((a, b) => {
             const x = column[a], y = column[b];
             return (Number(missing(x)) - Number(missing(y))) ||
@@ -100,7 +100,8 @@ const exportFields = {
     id:'id', equation:'Equation', reaction_energy:'reactionEnergy', activation_energy:'activationEnergy',
     surface_composition:'surfaceComposition', facet:'facet', sites:'sites', coverages:'coverages',
     reactants:'reactants', products:'products', dft_code:'dftCode', dft_functional:'dftFunctional',
-    username:'username', pub_id:'pubId', textsearch:'textsearch'
+    username:'username', pub_id:'pubId', textsearch:'textsearch',
+    data_origin:'dataOrigin', source_record_id:'sourceRecordId', derivation:'derivation'
 };
 const csvCell = value => {
     const text = value == null ? '' : String(value);

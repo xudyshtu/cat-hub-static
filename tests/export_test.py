@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 from urllib.request import ProxyHandler, build_opener
 from playwright.sync_api import sync_playwright
+from reference import ordered, EXPORT
 
 OUT = Path('test-results')
 OUT.mkdir(exist_ok=True)
@@ -33,8 +34,8 @@ with sync_playwright() as p:
     timing['full_export_seconds'] = time.monotonic()-started
     with (OUT/'all-sorted.csv').open() as f:
         rows = list(csv.DictReader(f))
-    assert len(rows) == 157507
-    assert len({r['id'] for r in rows}) == 157507
+    assert len(rows) == 157524
+    assert len({r['id'] for r in rows}) == 157524
     previous = float('inf')
     missing = False
     for row in rows:
@@ -46,20 +47,16 @@ with sync_playwright() as p:
             assert float(value) <= previous
             previous = float(value)
     # Compare full content by ID; number formatting can differ between JS and Python.
-    client = build_opener(ProxyHandler({}))
-    with client.open('http://127.0.0.1:5000/api/export/csv?sort_by=reactionEnergy&sort_order=desc') as response:
-        import io
-        expected = csv.DictReader(io.TextIOWrapper(response, encoding='utf-8', newline=''))
-        count = 0
-        for a, b in zip(rows, expected):
-            for key in a:
-                if key in ('reaction_energy', 'activation_energy') and a[key] and b[key]:
-                    assert float(a[key]) == float(b[key]), (key, a['id'])
-                else:
-                    assert a[key] == b[key], (key, a['id'])
-            count += 1
-        assert count == 157507
+    expected = ordered({'sort_by':'reactionEnergy','sort_order':'desc'})
+    assert len(rows) == len(expected)
+    for actual, source in zip(rows, expected):
+        for field, original in EXPORT.items():
+            value = source.get(original)
+            if field in ('reaction_energy','activation_energy') and value is not None:
+                assert float(actual[field]) == value
+            else:
+                assert actual[field] == ('' if value is None else str(value))
     (OUT/'timing.json').write_text(json.dumps(timing, indent=2))
-    print('PASS: all 157,507 sorted export rows and all CSV fields match Flask; unique IDs and missing values last')
+    print('PASS: all 157,524 sorted export rows and all CSV fields match the source snapshot; unique IDs and missing values last')
     print(json.dumps(timing, indent=2))
     browser.close()
